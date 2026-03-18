@@ -122,33 +122,126 @@ if (statsSection) statsObserver.observe(statsSection);
 const contactForm = document.getElementById('contactForm');
 const formSuccess = document.getElementById('formSuccess');
 const submitBtn = document.getElementById('form-submit');
+let isSubmitting = false; // Prevent double-submit
+
+// Email regex validation
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+// Show field-level error
+function showFieldError(fieldId, message) {
+  const field = document.getElementById(fieldId);
+  if (!field) return;
+  field.style.borderColor = '#ef4444';
+  field.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.15)';
+  // Add or update error message below field
+  let errEl = field.parentElement.querySelector('.field-error');
+  if (!errEl) {
+    errEl = document.createElement('span');
+    errEl.className = 'field-error';
+    errEl.style.cssText = 'color:#ef4444;font-size:12px;margin-top:4px;display:block;';
+    field.parentElement.appendChild(errEl);
+  }
+  errEl.textContent = message;
+}
+
+// Clear all field errors
+function clearFieldErrors() {
+  document.querySelectorAll('.field-error').forEach(el => el.remove());
+  ['name', 'email', 'vertical', 'service', 'message'].forEach(id => {
+    const field = document.getElementById(id);
+    if (field) {
+      field.style.borderColor = '';
+      field.style.boxShadow = '';
+    }
+  });
+}
+
+// Clear error on field focus
+['name', 'email', 'vertical', 'service', 'message'].forEach(id => {
+  const field = document.getElementById(id);
+  if (field) {
+    field.addEventListener('focus', () => {
+      field.style.borderColor = '';
+      field.style.boxShadow = '';
+      const errEl = field.parentElement.querySelector('.field-error');
+      if (errEl) errEl.remove();
+    });
+  }
+});
 
 if (contactForm) {
   contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
+
+    // Prevent double-submit
+    if (isSubmitting) return;
+
+    clearFieldErrors();
+
     const btnText = submitBtn.querySelector('.btn-text');
     const btnLoading = submitBtn.querySelector('.btn-loading');
 
-    // Validate
-    const name = document.getElementById('name').value.trim();
-    const email = document.getElementById('email').value.trim();
-    if (!name || !email) {
+    // Collect form data
+    const formData = {
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      vertical: document.getElementById('vertical').value,
+      service: document.getElementById('service').value,
+      message: document.getElementById('message').value.trim(),
+    };
+
+    // Validate all fields
+    let hasErrors = false;
+
+    if (!formData.name) {
+      showFieldError('name', 'Please enter your name');
+      hasErrors = true;
+    }
+
+    if (!formData.email) {
+      showFieldError('email', 'Please enter your email');
+      hasErrors = true;
+    } else if (!isValidEmail(formData.email)) {
+      showFieldError('email', 'Please enter a valid email address');
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
       shakeElement(contactForm);
       return;
     }
 
-    // Simulate sending
+    // Start submission
+    isSubmitting = true;
     btnText.style.display = 'none';
     btnLoading.style.display = 'inline';
     submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.7';
+    submitBtn.style.cursor = 'not-allowed';
 
+    // Log form data (for debugging / future backend integration)
+    console.log('📬 Form submitted:', formData);
+
+    // Simulate sending (replace with real API call later)
+    // Example: fetch('/api/contact', { method: 'POST', body: JSON.stringify(formData) })
     setTimeout(() => {
       btnText.style.display = 'inline';
       btnLoading.style.display = 'none';
       submitBtn.disabled = false;
+      submitBtn.style.opacity = '';
+      submitBtn.style.cursor = '';
+      isSubmitting = false;
+
       formSuccess.style.display = 'block';
+      formSuccess.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       contactForm.reset();
-      setTimeout(() => { formSuccess.style.display = 'none'; }, 5000);
+      clearFieldErrors();
+
+      setTimeout(() => {
+        formSuccess.style.display = 'none';
+      }, 5000);
     }, 1500);
   });
 }
