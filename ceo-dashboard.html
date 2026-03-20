@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaBuild CEO Command Center — AI-Powered Business Dashboard</title>
+  <meta name="description" content="CEO & Owner business finance command center powered by OpenClaw AI agents. Manage money, team, and operations — all from one dashboard."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #060610;
+      --bg2: #0d0d1f;
+      --bg3: #12122a;
+      --border: rgba(255,255,255,0.07);
+      --text: #e8e8f0;
+      --muted: #8888aa;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --grad: linear-gradient(135deg,#7c3aed,#06b6d4);
+      --grad2: linear-gradient(135deg,#10b981,#06b6d4);
+      --radius: 16px;
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+
+    /* ── TOP NAV ── */
+    .topnav{position:sticky;top:0;z-index:100;background:rgba(6,6,16,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px}
+    .nav-brand{display:flex;align-items:center;gap:.5rem;text-decoration:none}
+    .nav-brand .logo-nova{font-weight:900;font-size:1.1rem;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-brand .logo-build{font-weight:400;font-size:1.1rem;color:var(--muted)}
+    .nav-badge{font-size:.7rem;background:var(--grad);padding:.2rem .6rem;border-radius:20px;color:#fff;font-weight:600;letter-spacing:.05em}
+    .nav-right{display:flex;align-items:center;gap:1rem}
+    .nav-link{color:var(--muted);text-decoration:none;font-size:.85rem;transition:color .2s}
+    .nav-link:hover{color:var(--text)}
+    .btn-sm{padding:.4rem 1rem;border-radius:8px;font-size:.8rem;font-weight:600;border:none;cursor:pointer;background:var(--grad);color:#fff;transition:opacity .2s}
+    .btn-sm:hover{opacity:.85}
+
+    /* ── HERO ── */
+    .hero{padding:5rem 2rem 3rem;text-align:center;position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(124,58,237,.18),transparent);pointer-events:none}
+    .hero-tag{display:inline-flex;align-items:center;gap:.5rem;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.3);padding:.35rem 1rem;border-radius:20px;font-size:.78rem;color:#a78bfa;font-weight:500;margin-bottom:1.5rem}
+    .hero-tag .dot{width:6px;height:6px;background:#7c3aed;border-radius:50%;animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+    .hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:1.2rem}
+    .hero h1 .g{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero p{color:var(--muted);font-size:1.05rem;max-width:580px;margin:0 auto 2rem;line-height:1.7}
+    .hero-ctas{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+    .btn-primary{padding:.75rem 1.8rem;border-radius:10px;font-weight:700;font-size:.95rem;border:none;cursor:pointer;background:var(--grad);color:#fff;transition:transform .2s,box-shadow .2s;text-decoration:none;display:inline-block}
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(124,58,237,.35)}
+    .btn-ghost{padding:.75rem 1.8rem;border-radius:10px;font-weight:600;font-size:.95rem;border:1px solid var(--border);cursor:pointer;background:transparent;color:var(--text);transition:border-color .2s,background .2s;text-decoration:none;display:inline-block}
+    .btn-ghost:hover{border-color:rgba(255,255,255,.2);background:var(--glass)}
+
+    /* ── ROLE SELECTOR ── */
+    .section{padding:3rem 2rem}
+    .container{max-width:1200px;margin:0 auto}
+    .section-label{text-align:center;margin-bottom:2rem}
+    .section-label .tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:#7c3aed;font-weight:600}
+    .section-label h2{font-size:1.8rem;font-weight:800;margin:.4rem 0}
+    .section-label p{color:var(--muted);font-size:.95rem}
+    .roles{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem}
+    .role-btn{padding:.55rem 1.2rem;border-radius:10px;border:1px solid var(--border);background:var(--glass);color:var(--muted);font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+    .role-btn:hover,.role-btn.active{border-color:var(--accent);background:rgba(124,58,237,.12);color:var(--text)}
+    .role-btn.active{box-shadow:0 0 0 1px rgba(124,58,237,.3)}
+
+    /* ── KPI CARDS ── */
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin-bottom:3rem}
+    .kpi-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+    .kpi-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.12)}
+    .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+    .kpi-card.green::before{background:var(--accent3)}
+    .kpi-card.blue::before{background:var(--accent2)}
+    .kpi-card.purple::before{background:var(--accent)}
+    .kpi-card.yellow::before{background:var(--warn)}
+    .kpi-card.red::before{background:var(--danger)}
+    .kpi-label{font-size:.75rem;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+    .kpi-value{font-size:2rem;font-weight:800;line-height:1.1;margin-bottom:.4rem}
+    .kpi-change{font-size:.8rem;font-weight:500}
+    .up{color:var(--accent3)}
+    .down{color:var(--danger)}
+    .flat{color:var(--muted)}
+
+    /* ── AGENT CARDS ── */
+    .agents-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;margin-bottom:3rem}
+    .agent-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
+    .agent-card:hover{transform:translateY(-3px);border-color:rgba(124,58,237,.3)}
+    .agent-card::after{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;opacity:.05;pointer-events:none}
+    .agent-card.ceo-card::after{background:var(--accent)}
+    .agent-card.finance-card::after{background:var(--accent3)}
+    .agent-card.sales-card::after{background:var(--accent2)}
+    .agent-card.hr-card::after{background:var(--warn)}
+    .agent-card.ops-card::after{background:var(--danger)}
+    .agent-card.owner-card::after{background:#a855f7}
+    .agent-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+    .agent-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+    .agent-icon.purple{background:rgba(124,58,237,.2)}
+    .agent-icon.green{background:rgba(16,185,129,.2)}
+    .agent-icon.blue{background:rgba(6,182,212,.2)}
+    .agent-icon.yellow{background:rgba(245,158,11,.2)}
+    .agent-icon.red{background:rgba(239,68,68,.2)}
+    .agent-icon.pink{background:rgba(168,85,247,.2)}
+    .agent-meta h3{font-size:1rem;font-weight:700;margin-bottom:.15rem}
+    .agent-meta .role{font-size:.75rem;color:var(--muted)}
+    .agent-status{margin-left:auto;display:flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--accent3);font-weight:500}
+    .agent-status .sdot{width:5px;height:5px;border-radius:50%;background:var(--accent3);animation:pulse 2s infinite}
+    .agent-desc{font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1.25rem}
+    .agent-channels{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.25rem}
+    .ch-tag{font-size:.72rem;padding:.25rem .6rem;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text)}
+    .agent-skills{margin-bottom:1.25rem}
+    .skill-item{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;font-size:.8rem}
+    .skill-label{color:var(--muted)}
+    .skill-bar{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:2px;margin:0 .75rem}
+    .skill-fill{height:100%;border-radius:2px;background:var(--grad)}
+    .skill-val{color:var(--text);font-weight:600;font-size:.75rem}
+    .agent-cta{display:flex;gap:.5rem}
+    .btn-connect{flex:1;padding:.55rem 1rem;border-radius:8px;font-size:.8rem;font-weight:600;border:none;cursor:pointer;background:var(--grad);color:#fff;transition:opacity .2s}
+    .btn-connect:hover{opacity:.85}
+    .btn-config{padding:.55rem 1rem;border-radius:8px;font-size:.8rem;font-weight:600;border:1px solid var(--border);cursor:pointer;background:transparent;color:var(--muted);transition:color .2s,border-color .2s}
+    .btn-config:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+
+    /* ── CHANNEL PANEL ── */
+    .channels-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;margin-bottom:3rem}
+    .channels-section h3{font-size:1.2rem;font-weight:700;margin-bottom:.4rem}
+    .channels-section .sub{font-size:.85rem;color:var(--muted);margin-bottom:2rem}
+    .channels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem}
+    .channel-item{display:flex;align-items:center;gap:.7rem;padding:.9rem 1rem;background:var(--bg3);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s}
+    .channel-item:hover{border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.07)}
+    .channel-item.connected{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)}
+    .ch-icon{font-size:1.3rem}
+    .ch-name{font-size:.82rem;font-weight:600}
+    .ch-state{font-size:.68rem;color:var(--muted)}
+    .ch-state.ok{color:var(--accent3)}
+
+    /* ── MONEY MANAGER ── */
+    .money-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:3rem}
+    @media(max-width:768px){.money-grid{grid-template-columns:1fr}}
+    .money-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem}
+    .money-card h4{font-size:.95rem;font-weight:700;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+    .cash-flow{display:flex;flex-direction:column;gap:.75rem}
+    .cf-item{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--bg3);border-radius:10px;border:1px solid var(--border)}
+    .cf-left{display:flex;align-items:center;gap:.75rem}
+    .cf-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .cf-name{font-size:.85rem;font-weight:500}
+    .cf-sub{font-size:.72rem;color:var(--muted)}
+    .cf-amount{font-size:.9rem;font-weight:700}
+    .cf-amount.in{color:var(--accent3)}
+    .cf-amount.out{color:var(--danger)}
+    .budget-bars{display:flex;flex-direction:column;gap:1rem}
+    .budget-row{font-size:.83rem}
+    .budget-labels{display:flex;justify-content:space-between;margin-bottom:.35rem;color:var(--muted)}
+    .budget-labels span:last-child{color:var(--text);font-weight:600}
+    .budget-bar-bg{height:6px;background:rgba(255,255,255,.06);border-radius:3px}
+    .budget-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+
+    /* ── OPENCLAW SETUP ── */
+    .setup-section{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(6,182,212,.07));border:1px solid rgba(124,58,237,.25);border-radius:var(--radius);padding:2.5rem;margin-bottom:3rem}
+    .setup-section h3{font-size:1.3rem;font-weight:800;margin-bottom:.4rem}
+    .setup-section .sub{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+    .setup-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem}
+    .step-box{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+    .step-num{font-size:.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
+    .step-box h4{font-size:.9rem;font-weight:700;margin-bottom:.4rem}
+    .step-box p{font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.75rem}
+    .code-block{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:8px;padding:.6rem .9rem;font-family:'JetBrains Mono',monospace;font-size:.73rem;color:#a78bfa;word-break:break-all}
+
+    /* ── FOOTER ── */
+    .footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:.82rem}
+    .footer a{color:var(--muted);text-decoration:none}
+    .footer a:hover{color:var(--text)}
+
+    /* ── MODAL ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2rem;max-width:500px;width:100%;position:relative}
+    .modal h3{font-size:1.2rem;font-weight:800;margin-bottom:.4rem}
+    .modal p{color:var(--muted);font-size:.88rem;margin-bottom:1.5rem}
+    .modal-close{position:absolute;top:1rem;right:1rem;background:transparent;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
+    .modal-close:hover{color:var(--text)}
+    .form-group{margin-bottom:1rem}
+    .form-group label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.4rem;color:var(--muted)}
+    .form-group input,.form-group select{width:100%;padding:.65rem 1rem;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:.88rem;outline:none;transition:border-color .2s}
+    .form-group input:focus,.form-group select:focus{border-color:rgba(124,58,237,.5)}
+    .btn-full{width:100%;padding:.75rem;border-radius:10px;font-weight:700;font-size:.95rem;border:none;cursor:pointer;background:var(--grad);color:#fff;margin-top:.5rem}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg2);border:1px solid rgba(16,185,129,.3);color:var(--accent3);padding:.75rem 1.25rem;border-radius:10px;font-size:.85rem;font-weight:600;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:640px){
+      .topnav{padding:0 1rem}
+      .section{padding:2rem 1rem}
+      .hero{padding:4rem 1rem 2rem}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <a href="index.html" class="nav-brand">
+    <span class="logo-nova">NOVA</span><span class="logo-build">BUILD</span>
+  </a>
+  <span class="nav-badge">🦞 OpenClaw Powered</span>
+  <div class="nav-right">
+    <a href="index.html" class="nav-link">← Agency</a>
+    <button class="btn-sm" onclick="openModal()">Connect AI Agent</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag"><span class="dot"></span>CEO Command Center — Powered by OpenClaw AI</div>
+  <h1>Run Your Business<br/><span class="g">Calm & Efficient</span><br/>From One Dashboard</h1>
+  <p>Each role actor gets their own AI assistant connected to the internet. CEO, Owner, Manager, Finance, HR, Sales — all powered by <strong>OpenClaw</strong> across WhatsApp, Telegram, Zalo, Slack & more.</p>
+  <div class="hero-ctas">
+    <a href="#agents" class="btn-primary">Meet Your AI Agents →</a>
+    <a href="#setup" class="btn-ghost">Setup OpenClaw</a>
+  </div>
+</section>
+
+<!-- KPI SECTION -->
+<section class="section" id="kpi">
+  <div class="container">
+    <div class="section-label">
+      <span class="tag">Live Business Intelligence</span>
+      <h2>Your Money at a Glance</h2>
+      <p>Real-time financial KPIs — your AI agents alert you the moment things change.</p>
+    </div>
+
+    <!-- Role Selector -->
+    <div class="roles" id="roleSelector">
+      <button class="role-btn active" data-role="all" onclick="selectRole(this,'all')">🏢 All Roles</button>
+      <button class="role-btn" data-role="ceo" onclick="selectRole(this,'ceo')">👑 CEO</button>
+      <button class="role-btn" data-role="owner" onclick="selectRole(this,'owner')">💼 Owner</button>
+      <button class="role-btn" data-role="finance" onclick="selectRole(this,'finance')">💰 Finance</button>
+      <button class="role-btn" data-role="sales" onclick="selectRole(this,'sales')">📈 Sales</button>
+      <button class="role-btn" data-role="hr" onclick="selectRole(this,'hr')">👥 HR</button>
+      <button class="role-btn" data-role="ops" onclick="selectRole(this,'ops')">⚙️ Operations</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card green">
+        <div class="kpi-label">💵 Monthly Revenue</div>
+        <div class="kpi-value" id="kpi-rev">$48,200</div>
+        <div class="kpi-change up" id="kpi-rev-ch">↑ 22% vs last month</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">📤 Total Expenses</div>
+        <div class="kpi-value" id="kpi-exp">$18,650</div>
+        <div class="kpi-change down">↑ 8% vs last month</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">🏦 Net Cash Flow</div>
+        <div class="kpi-value" id="kpi-cf">$29,550</div>
+        <div class="kpi-change up">↑ 31% vs last month</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">📊 Profit Margin</div>
+        <div class="kpi-value">61.3%</div>
+        <div class="kpi-change up">↑ 4.2pp vs last month</div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-label">📋 Active Projects</div>
+        <div class="kpi-value" id="kpi-proj">7</div>
+        <div class="kpi-change flat">→ 2 closing this week</div>
+      </div>
+    </div>
+
+    <!-- Money Manager -->
+    <div class="money-grid">
+      <div class="money-card">
+        <h4>💸 Cash Flow — March 2026</h4>
+        <div class="cash-flow">
+          <div class="cf-item">
+            <div class="cf-left"><span class="cf-dot" style="background:#10b981"></span><div><div class="cf-name">Client Retainers</div><div class="cf-sub">3 active contracts</div></div></div>
+            <span class="cf-amount in">+$18,000</span>
+          </div>
+          <div class="cf-item">
+            <div class="cf-left"><span class="cf-dot" style="background:#10b981"></span><div><div class="cf-name">MVP Projects</div><div class="cf-sub">Milestone payments</div></div></div>
+            <span class="cf-amount in">+$22,000</span>
+          </div>
+          <div class="cf-item">
+            <div class="cf-left"><span class="cf-dot" style="background:#06b6d4"></span><div><div class="cf-name">ERPNext Setup</div><div class="cf-sub">2 new clients</div></div></div>
+            <span class="cf-amount in">+$8,200</span>
+          </div>
+          <div class="cf-item">
+            <div class="cf-left"><span class="cf-dot" style="background:#ef4444"></span><div><div class="cf-name">Team Salaries</div><div class="cf-sub">4 engineers + PM</div></div></div>
+            <span class="cf-amount out">−$9,800</span>
+          </div>
+          <div class="cf-item">
+            <div class="cf-left"><span class="cf-dot" style="background:#ef4444"></span><div><div class="cf-name">Infra & Tools</div><div class="cf-sub">Vercel, AWS, SaaS</div></div></div>
+            <span class="cf-amount out">−$1,450</span>
+          </div>
+          <div class="cf-item">
+            <div class="cf-left"><span class="cf-dot" style="background:#ef4444"></span><div><div class="cf-name">R&D (Basao)</div><div class="cf-sub">40% reinvestment</div></div></div>
+            <span class="cf-amount out">−$7,400</span>
+          </div>
+        </div>
+      </div>
+      <div class="money-card">
+        <h4>🎯 Budget Allocation</h4>
+        <div class="budget-bars">
+          <div class="budget-row">
+            <div class="budget-labels"><span>🔬 Basao R&D</span><span>$7,400 / $9,640</span></div>
+            <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:77%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-labels"><span>💼 Reinvestment</span><span>$5,784 / $7,230</span></div>
+            <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:80%;background:linear-gradient(90deg,#06b6d4,#67e8f9)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-labels"><span>👥 Salaries</span><span>$9,800 / $9,640</span></div>
+            <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:102%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-labels"><span>🛡️ Buffer</span><span>$1,466 / $2,410</span></div>
+            <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:61%;background:linear-gradient(90deg,#10b981,#6ee7b7)"></div></div>
+          </div>
+          <div class="budget-row">
+            <div class="budget-labels"><span>🛠️ Infra & Tools</span><span>$1,450 / $2,000</span></div>
+            <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:72%;background:linear-gradient(90deg,#ef4444,#fca5a5)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENT CARDS -->
+<section class="section" id="agents" style="padding-top:0">
+  <div class="container">
+    <div class="section-label">
+      <span class="tag">OpenClaw AI Agents</span>
+      <h2>One AI Agent Per Role</h2>
+      <p>Each agent knows your business context, monitors the internet, and reports via your preferred channel.</p>
+    </div>
+    <div class="agents-grid">
+
+      <!-- CEO Agent -->
+      <div class="agent-card ceo-card">
+        <div class="agent-header">
+          <div class="agent-icon purple">👑</div>
+          <div class="agent-meta">
+            <h3>CEO Strategy Agent</h3>
+            <div class="role">Strategic Oversight · Decision Support</div>
+          </div>
+          <div class="agent-status"><span class="sdot"></span>Active</div>
+        </div>
+        <p class="agent-desc">Monitors competitor moves, market signals, board-level KPIs, and investor news. Delivers daily briefings to the CEO via preferred channel. Drafts strategic memos and flags urgent decisions.</p>
+        <div class="agent-channels">
+          <span class="ch-tag">📱 Telegram</span>
+          <span class="ch-tag">💬 Slack</span>
+          <span class="ch-tag">📧 Email</span>
+          <span class="ch-tag">🌐 WebChat</span>
+        </div>
+        <div class="agent-skills">
+          <div class="skill-item"><span class="skill-label">Market Intel</span><div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div><span class="skill-val">92%</span></div>
+          <div class="skill-item"><span class="skill-label">Decision Briefing</span><div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div><span class="skill-val">88%</span></div>
+          <div class="skill-item"><span class="skill-label">Risk Alerts</span><div class="skill-bar"><div class="skill-fill" style="width:95%"></div></div><span class="skill-val">95%</span></div>
+        </div>
+        <div class="agent-cta">
+          <button class="btn-connect" onclick="openModal('CEO Strategy Agent')">🦞 Connect Agent</button>
+          <button class="btn-config" onclick="showToast('Config panel coming soon!')">⚙️ Configure</button>
+        </div>
+      </div>
+
+      <!-- Owner Agent -->
+      <div class="agent-card owner-card">
+        <div class="agent-header">
+          <div class="agent-icon pink">💼</div>
+          <div class="agent-meta">
+            <h3>Owner Finance Agent</h3>
+            <div class="role">P&L · Cash Flow · Wealth Calm</div>
+          </div>
+          <div class="agent-status"><span class="sdot"></span>Active</div>
+        </div>
+        <p class="agent-desc">Your personal money manager. Tracks revenue vs expenses in real-time, sends daily P&L snapshots, warns of cash flow risks, and suggests money allocation based on the NovaBuild 40/30/20/10 formula.</p>
+        <div class="agent-channels">
+          <span class="ch-tag">💬 WhatsApp</span>
+          <span class="ch-tag">📱 Zalo</span>
+          <span class="ch-tag">📊 Dashboard</span>
+        </div>
+        <div class="agent-skills">
+          <div class="skill-item"><span class="skill-label">P&L Tracking</span><div class="skill-bar"><div class="skill-fill" style="width:96%"></div></div><span class="skill-val">96%</span></div>
+          <div class="skill-item"><span class="skill-label">Cash Alerts</span><div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div><span class="skill-val">90%</span></div>
+          <div class="skill-item"><span class="skill-label">Budget Advice</span><div class="skill-bar"><div class="skill-fill" style="width:83%"></div></div><span class="skill-val">83%</span></div>
+        </div>
+        <div class="agent-cta">
+          <button class="btn-connect" onclick="openModal('Owner Finance Agent')">🦞 Connect Agent</button>
+          <button class="btn-config" onclick="showToast('Config panel coming soon!')">⚙️ Configure</button>
+        </div>
+      </div>
+
+      <!-- Finance Agent -->
+      <div class="agent-card finance-card">
+        <div class="agent-header">
+          <div class="agent-icon green">💰</div>
+          <div class="agent-meta">
+            <h3>Finance Controller Agent</h3>
+            <div class="role">Invoicing · Payroll · Reporting</div>
+          </div>
+          <div class="agent-status"><span class="sdot"></span>Active</div>
+        </div>
+        <p class="agent-desc">Automates invoice reminders, tracks overdue payments, processes payroll schedules, generates monthly financial reports, and integrates with ERPNext for full accounting automation.</p>
+        <div class="agent-channels">
+          <span class="ch-tag">📧 Email</span>
+          <span class="ch-tag">💬 Slack</span>
+          <span class="ch-tag">🏢 ERPNext</span>
+        </div>
+        <div class="agent-skills">
+          <div class="skill-item"><span class="skill-label">Invoice Tracking</span><div class="skill-bar"><div class="skill-fill" style="width:98%"></div></div><span class="skill-val">98%</span></div>
+          <div class="skill-item"><span class="skill-label">Payroll Mgmt</span><div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div><span class="skill-val">90%</span></div>
+          <div class="skill-item"><span class="skill-label">ERP Sync</span><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div><span class="skill-val">85%</span></div>
+        </div>
+        <div class="agent-cta">
+          <button class="btn-connect" onclick="openModal('Finance Controller Agent')">🦞 Connect Agent</button>
+          <button class="btn-config" onclick="showToast('Config panel coming soon!')">⚙️ Configure</button>
+        </div>
+      </div>
+
+      <!-- Sales Agent -->
+      <div class="agent-card sales-card">
+        <div class="agent-header">
+          <div class="agent-icon blue">📈</div>
+          <div class="agent-meta">
+            <h3>Sales Pipeline Agent</h3>
+            <div class="role">CRM · Leads · Proposals</div>
+          </div>
+          <div class="agent-status"><span class="sdot"></span>Active</div>
+        </div>
+        <p class="agent-desc">Monitors your CRM pipeline, follows up with leads automatically, tracks proposal statuses, alerts on deals going cold, and sends weekly pipeline health reports to the sales team.</p>
+        <div class="agent-channels">
+          <span class="ch-tag">💬 WhatsApp</span>
+          <span class="ch-tag">📱 Telegram</span>
+          <span class="ch-tag">💼 LinkedIn</span>
+          <span class="ch-tag">📧 Gmail</span>
+        </div>
+        <div class="agent-skills">
+          <div class="skill-item"><span class="skill-label">Lead Nurture</span><div class="skill-bar"><div class="skill-fill" style="width:87%"></div></div><span class="skill-val">87%</span></div>
+          <div class="skill-item"><span class="skill-label">Deal Tracking</span><div class="skill-bar"><div class="skill-fill" style="width:92%"></div></div><span class="skill-val">92%</span></div>
+          <div class="skill-item"><span class="skill-label">Proposal Follow-up</span><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div><span class="skill-val">80%</span></div>
+        </div>
+        <div class="agent-cta">
+          <button class="btn-connect" onclick="openModal('Sales Pipeline Agent')">🦞 Connect Agent</button>
+          <button class="btn-config" onclick="showToast('Config panel coming soon!')">⚙️ Configure</button>
+        </div>
+      </div>
+
+      <!-- HR Agent -->
+      <div class="agent-card hr-card">
+        <div class="agent-header">
+          <div class="agent-icon yellow">👥</div>
+          <div class="agent-meta">
+            <h3>HR People Agent</h3>
+            <div class="role">Team · Leave · Performance</div>
+          </div>
+          <div class="agent-status"><span class="sdot"></span>Active</div>
+        </div>
+        <p class="agent-desc">Manages team leave requests, onboarding checklists, performance review reminders, payroll approval flows, and team health pulse — all via chat on your preferred messaging app.</p>
+        <div class="agent-channels">
+          <span class="ch-tag">💬 Slack</span>
+          <span class="ch-tag">📱 Zalo</span>
+          <span class="ch-tag">🤝 Teams</span>
+        </div>
+        <div class="agent-skills">
+          <div class="skill-item"><span class="skill-label">Leave Management</span><div class="skill-bar"><div class="skill-fill" style="width:93%"></div></div><span class="skill-val">93%</span></div>
+          <div class="skill-item"><span class="skill-label">Onboarding</span><div class="skill-bar"><div class="skill-fill" style="width:86%"></div></div><span class="skill-val">86%</span></div>
+          <div class="skill-item"><span class="skill-label">Performance Tracking</span><div class="skill-bar"><div class="skill-fill" style="width:79%"></div></div><span class="skill-val">79%</span></div>
+        </div>
+        <div class="agent-cta">
+          <button class="btn-connect" onclick="openModal('HR People Agent')">🦞 Connect Agent</button>
+          <button class="btn-config" onclick="showToast('Config panel coming soon!')">⚙️ Configure</button>
+        </div>
+      </div>
+
+      <!-- Ops Agent -->
+      <div class="agent-card ops-card">
+        <div class="agent-header">
+          <div class="agent-icon red">⚙️</div>
+          <div class="agent-meta">
+            <h3>Operations Agent</h3>
+            <div class="role">Projects · Infra · Delivery</div>
+          </div>
+          <div class="agent-status"><span class="sdot"></span>Active</div>
+        </div>
+        <p class="agent-desc">Tracks project milestones, monitors server uptime and alerts, manages sprint blockers, coordinates deliveries across client projects, and sends Friday demo prep summaries to the PM team.</p>
+        <div class="agent-channels">
+          <span class="ch-tag">💬 Discord</span>
+          <span class="ch-tag">📱 Telegram</span>
+          <span class="ch-tag">🔧 GitHub</span>
+          <span class="ch-tag">📊 Jira</span>
+        </div>
+        <div class="agent-skills">
+          <div class="skill-item"><span class="skill-label">Project Tracking</span><div class="skill-bar"><div class="skill-fill" style="width:91%"></div></div><span class="skill-val">91%</span></div>
+          <div class="skill-item"><span class="skill-label">Infra Monitoring</span><div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div><span class="skill-val">88%</span></div>
+          <div class="skill-item"><span class="skill-label">Sprint Velocity</span><div class="skill-bar"><div class="skill-fill" style="width:84%"></div></div><span class="skill-val">84%</span></div>
+        </div>
+        <div class="agent-cta">
+          <button class="btn-connect" onclick="openModal('Operations Agent')">🦞 Connect Agent</button>
+          <button class="btn-config" onclick="showToast('Config panel coming soon!')">⚙️ Configure</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CHANNEL CONNECTOR -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="channels-section">
+      <h3>🌐 Connect Your Channels</h3>
+      <p class="sub">OpenClaw syncs your AI agents across every channel your team already uses. Click to connect.</p>
+      <div class="channels-grid" id="channelGrid">
+        <div class="channel-item connected" onclick="toggleChannel(this)"><span class="ch-icon">💬</span><div><div class="ch-name">WhatsApp</div><div class="ch-state ok">✓ Connected</div></div></div>
+        <div class="channel-item connected" onclick="toggleChannel(this)"><span class="ch-icon">✈️</span><div><div class="ch-name">Telegram</div><div class="ch-state ok">✓ Connected</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">📱</span><div><div class="ch-name">Zalo</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item connected" onclick="toggleChannel(this)"><span class="ch-icon">💼</span><div><div class="ch-name">Slack</div><div class="ch-state ok">✓ Connected</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">🎮</span><div><div class="ch-name">Discord</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">📧</span><div><div class="ch-name">Gmail</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">🤝</span><div><div class="ch-name">MS Teams</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">📡</span><div><div class="ch-name">Signal</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">🌐</span><div><div class="ch-name">WebChat</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">💌</span><div><div class="ch-name">iMessage</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">📌</span><div><div class="ch-name">LINE</div><div class="ch-state">Click to connect</div></div></div>
+        <div class="channel-item" onclick="toggleChannel(this)"><span class="ch-icon">🔗</span><div><div class="ch-name">Matrix</div><div class="ch-state">Click to connect</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPENCLAW SETUP GUIDE -->
+<section class="section" id="setup" style="padding-top:0">
+  <div class="container">
+    <div class="setup-section">
+      <h3>🦞 Set Up OpenClaw in 4 Steps</h3>
+      <p class="sub">Self-hosted AI agents running on your own machine. Any OS. No cloud lock-in. Your data stays private.</p>
+      <div class="setup-steps">
+        <div class="step-box">
+          <div class="step-num">Step 01</div>
+          <h4>Install OpenClaw</h4>
+          <p>Run the onboard wizard — guides you through gateway, workspace, and channel setup.</p>
+          <div class="code-block">npx openclaw onboard</div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">Step 02</div>
+          <h4>Choose Your Channels</h4>
+          <p>Connect WhatsApp, Telegram, Zalo, Slack, or any channel your team already uses.</p>
+          <div class="code-block">openclaw channel add telegram</div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">Step 03</div>
+          <h4>Deploy Role Agents</h4>
+          <p>Use NovaBuild's pre-built OpenClaw skills for CEO, Finance, Sales, HR & Ops roles.</p>
+          <div class="code-block">openclaw skills install novabuild-ceo</div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">Step 04</div>
+          <h4>Connect to ERPNext</h4>
+          <p>Link OpenClaw agents to your ERPNext instance for live financial and HR data.</p>
+          <div class="code-block">openclaw skills install novabuild-erp</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>Built by <a href="index.html">NovaBuild</a> · Powered by <a href="https://github.com/openclaw/openclaw" target="_blank">🦞 OpenClaw</a> · <a href="pitchdeck.html">View Pitch Deck</a> · © 2026 NovaBuild 🇻🇳</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="connectModal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>🦞 Connect <span id="modalAgentName">AI Agent</span></h3>
+    <p>Enter your details and choose a channel to receive AI agent reports and alerts.</p>
+    <div class="form-group">
+      <label>Your Name / Role</label>
+      <input type="text" id="mName" placeholder="e.g. Cuong — CEO"/>
+    </div>
+    <div class="form-group">
+      <label>Primary Channel</label>
+      <select id="mChannel">
+        <option value="">Select a channel</option>
+        <option>💬 WhatsApp</option>
+        <option>✈️ Telegram</option>
+        <option>📱 Zalo</option>
+        <option>💼 Slack</option>
+        <option>🎮 Discord</option>
+        <option>📧 Email</option>
+        <option>🤝 Microsoft Teams</option>
+        <option>🌐 WebChat</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>AI Model Preference</label>
+      <select id="mModel">
+        <option>Gemini 2.0 Flash (Recommended)</option>
+        <option>GPT-4o</option>
+        <option>Claude Sonnet</option>
+        <option>Local (Ollama)</option>
+      </select>
+    </div>
+    <button class="btn-full" onclick="submitConnect()">🚀 Activate Agent</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // Role selector
+  function selectRole(btn, role) {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const kpiData = {
+      all:     { rev:'$48,200', exp:'$18,650', cf:'$29,550', proj:'7' },
+      ceo:     { rev:'$48,200', exp:'$18,650', cf:'$29,550', proj:'7' },
+      owner:   { rev:'$48,200', exp:'$18,650', cf:'$29,550', proj:'7' },
+      finance: { rev:'$48,200', exp:'$18,650', cf:'$29,550', proj:'7' },
+      sales:   { rev:'$22,000', exp:'$3,200',  cf:'$18,800', proj:'4' },
+      hr:      { rev:'N/A',     exp:'$9,800',  cf:'N/A',     proj:'—' },
+      ops:     { rev:'$48,200', exp:'$5,400',  cf:'$42,800', proj:'7' },
+    };
+    const d = kpiData[role] || kpiData.all;
+    document.getElementById('kpi-rev').textContent = d.rev;
+    document.getElementById('kpi-exp').textContent = d.exp;
+    document.getElementById('kpi-cf').textContent  = d.cf;
+    document.getElementById('kpi-proj').textContent = d.proj;
+  }
+
+  // Channel toggle
+  function toggleChannel(el) {
+    const isConnected = el.classList.toggle('connected');
+    const state = el.querySelector('.ch-state');
+    if (isConnected) { state.className = 'ch-state ok'; state.textContent = '✓ Connected'; showToast('Channel connected!'); }
+    else             { state.className = 'ch-state';    state.textContent = 'Click to connect'; }
+  }
+
+  // Modal
+  let currentAgent = '';
+  function openModal(agent) {
+    currentAgent = agent || 'AI Agent';
+    document.getElementById('modalAgentName').textContent = currentAgent;
+    document.getElementById('connectModal').classList.add('open');
+  }
+  function closeModal() { document.getElementById('connectModal').classList.remove('open'); }
+  function closeModalOutside(e) { if (e.target.id === 'connectModal') closeModal(); }
+  function submitConnect() {
+    const name = document.getElementById('mName').value.trim();
+    const ch   = document.getElementById('mChannel').value;
+    if (!name || !ch) { showToast('Please fill in all fields.'); return; }
+    closeModal();
+    showToast(`✅ ${currentAgent} activated on ${ch}!`);
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Animate KPI values on load
+  window.addEventListener('load', () => {
+    const bars = document.querySelectorAll('.budget-bar-fill');
+    bars.forEach(b => { const w = b.style.width; b.style.width = '0'; setTimeout(() => b.style.width = w, 300); });
+  });
+</script>
+</body>
+</html>
