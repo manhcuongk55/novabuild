@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaBuild | Revenue Engine — Get More Retainer Clients</title>
+  <style>
+    :root {
+      --bg: #080b14;
+      --bg2: #0d1120;
+      --bg3: #111826;
+      --border: rgba(255,255,255,0.08);
+      --text: #f0f4ff;
+      --muted: #8892b0;
+      --primary: #5b7fff;
+      --accent: #a855f7;
+      --grad: linear-gradient(135deg, #5b7fff 0%, #a855f7 100%);
+      --radius: 14px;
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Inter', -apple-system, sans-serif;line-height:1.6;overflow-x:hidden}
+    
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    
+    /* ── HEADER ── */
+    header { padding: 4rem 0 2rem; text-align: center; }
+    .tag { display: inline-block; padding: 6px 16px; background: rgba(91,127,255,0.12); border: 1px solid rgba(91,127,255,0.25); border-radius: 100px; font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    h1 { font-size: 3rem; font-weight: 900; margin-bottom: 1rem; }
+    h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    header p { color: var(--muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+    /* ── MAIN GRID ── */
+    .engine-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; margin-top: 3rem; margin-bottom: 5rem; }
+    @media (max-width: 900px) { .engine-grid { grid-template-columns: 1fr; } }
+
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; }
+    .card h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    
+    /* ── UPWORK GENERATOR ── */
+    .form-group { margin-bottom: 1.5rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--muted); }
+    textarea, input, select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; color: var(--text); font-family: inherit; font-size: 0.95rem; outline: none; }
+    textarea:focus { border-color: var(--primary); }
+    .btn { background: var(--grad); color: #fff; border: none; padding: 1rem 2rem; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(91, 127, 255, 0.4); }
+    
+    .result-box { margin-top: 2rem; background: #05070a; border: 1px dashed var(--border); border-radius: 10px; padding: 1.5rem; position: relative; min-height: 150px; }
+    .result-box pre { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; white-space: pre-wrap; color: #a78bfa; }
+    .copy-btn { position: absolute; top: 1rem; right: 1rem; background: var(--glass); border: 1px solid var(--border); color: var(--muted); padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
+    .copy-btn:hover { color: var(--text); background: rgba(255,255,255,0.1); }
+
+    /* ── PIPELINE ── */
+    .pipeline-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .stat { background: var(--bg3); padding: 1rem; border-radius: 10px; border: 1px solid var(--border); }
+    .stat-val { font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+
+    .kanban { display: flex; flex-direction: column; gap: 1rem; }
+    .kanban-stage { background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 10px; border: 1px solid var(--border); }
+    .kanban-stage h3 { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
+    .lead-count { background: var(--glass); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; }
+    .lead-card { background: var(--bg2); border: 1px solid var(--border); padding: 0.75rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 0.75rem; cursor: move; }
+    .lead-card .name { font-weight: 700; display: block; margin-bottom: 0.2rem; }
+    .lead-card .meta { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── REVENUE CALCULATOR ── */
+    .calc-row { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .calc-row:last-child { border-bottom: none; }
+    .calc-label { font-size: 0.9rem; font-weight: 600; }
+    .calc-val { font-weight: 900; color: #22c55e; font-size: 1.1rem; }
+
+    /* ── NAV OVERRIDE ── */
+    nav { padding: 1.5rem 0; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 100; }
+    .nav-content { display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-weight: 900; text-decoration: none; color: #fff; font-size: 1.2rem; }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.9rem; transition: 0.2s; }
+    .nav-links a:hover { color: #fff; }
+
+    .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--bg2); border: 1px solid var(--primary); padding: 1rem 2rem; border-radius: 10px; color: #fff; transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 1000; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-content">
+    <a href="index.html" class="logo">NOVA<span>BUILD</span></a>
+    <div class="nav-links">
+      <a href="index.html">Agency</a>
+      <a href="ceo-dashboard.html">CEO Dashboard</a>
+      <a href="fb-agent-manager.html">FB Agents</a>
+      <a href="#" style="color:#fff">Revenue Engine</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <header>
+    <span class="tag">Actor Toolkit — Revenue Generator</span>
+    <h1>Fuel Your <span>Growth Engine</span></h1>
+    <p>The ultimate toolkit for the NovaBuild team to win high-ticket retainer clients and scale to $50k+ MRR.</p>
+  </header>
+
+  <div class="engine-grid">
+    <!-- LEFT: AI Proposal Generator -->
+    <div class="card">
+      <h2>📝 AI Upwork Proposal Generator</h2>
+      <div class="form-group">
+        <label>Job Description / Client Pain Points</label>
+        <textarea id="jobDesc" rows="8" placeholder="Paste the job requirements here (e.g. Need a Next.js developer for real estate SaaS...)"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Focus Vertical</label>
+        <select id="jobVertical">
+          <option value="PropTech">🏠 PropTech (Real Estate)</option>
+          <option value="F&B SaaS">🍜 F&B SaaS (Restaurants)</option>
+          <option value="HR Tech">👥 HR & Staffing</option>
+          <option value="ERPNext">⚙️ ERPNext Implementation</option>
+          <option value="General SaaS">🚀 General SaaS MVP</option>
+        </select>
+      </div>
+      <button class="btn" onclick="generateProposal()">✨ Generate Tailored Proposal</button>
+
+      <div class="result-box" id="resultContainer">
+        <button class="copy-btn" onclick="copyResult()">Copy</button>
+        <pre id="proposalResult">Tailored proposal will appear here. Click generate to start...</pre>
+      </div>
+    </div>
+
+    <!-- RIGHT: Pipeline & Calculator -->
+    <div class="card">
+      <h2>🚀 Pipeline & Strategy</h2>
+      
+      <div class="pipeline-stats">
+        <div class="stat">
+          <div class="stat-label">Active Leads</div>
+          <div class="stat-val">12</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Est. Revenue</div>
+          <div class="stat-val">$18.5k</div>
+        </div>
+      </div>
+
+      <div class="kanban">
+        <div class="kanban-stage">
+          <h3>Lead Inbox <span class="lead-count">5</span></h3>
+          <div class="lead-card"><span class="name">Zillow-Clone App</span><span class="meta">$5k MVP · US Founder</span></div>
+          <div class="lead-card"><span class="name">Restaurant POS</span><span class="meta">$10k SaaS · SG Chain</span></div>
+        </div>
+        <div class="kanban-stage">
+          <h3>Proposal Sent <span class="lead-count">2</span></h3>
+          <div class="lead-card"><span class="name">HR Scraper Tool</span><span class="meta">$3k/mo Retainer</span></div>
+        </div>
+        <div class="kanban-stage">
+          <h3>Won (Revenue) <span class="lead-count">4</span></h3>
+          <div class="lead-card" style="border-color:#22c55e"><span class="name">PropTech Platform</span><span class="meta">$6k/mo Retainer · Active</span></div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:3rem">🧮 Revenue Calculator</h2>
+      <div class="calc-row">
+        <div class="calc-label">Monthly Goal</div>
+        <input type="number" value="15000" id="goalVal" style="width:100px; padding:5px; text-align:right">
+      </div>
+      <div class="calc-row">
+        <div class="calc-label">Avg. Retainer Price</div>
+        <div class="calc-val">$4,500</div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-label">Clients Needed</div>
+        <div class="calc-val" id="neededVal">3.3</div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-label">"Nuôi Team" Status</div>
+        <div class="calc-val" style="color:#a855f7">On Track</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+  function generateProposal() {
+    const desc = document.getElementById('jobDesc').value;
+    const vertical = document.getElementById('jobVertical').value;
+    const result = document.getElementById('proposalResult');
+
+    if (!desc) {
+      alert("Please paste a job description first!");
+      return;
+    }
+
+    result.textContent = "Writing your multi-million dollar proposal...";
+    
+    setTimeout(() => {
+      const template = `Hi there,
+
+I saw your requirement for a ${vertical} solution. This is exactly what we specialize in at NovaBuild.
+
+We recently built a similar platform involving AI-augmented workflows and ${vertical === 'PropTech' ? 'listing verification' : 'high-performance dashboards'}. Our stack is Next.js 14, Node.js, and OpenClaw for AI intelligence, which allows us to ship 3x faster than traditional agencies.
+
+Why us?
+- Vietnam base (Senior quality at offshore rates)
+- Fixed timelines (Weekly Friday demos)
+- Basao Trust Protocol built-in
+
+Would love to jump on a quick 10-minute discovery call to show you our previous work in ${vertical} and discuss your specific goals.
+
+Best,
+Cuong
+CTO, NovaBuild`;
+      
+      result.textContent = template;
+      showToast("Proposal Generated! 🚀");
+    }, 1500);
+  }
+
+  function copyResult() {
+    const text = document.getElementById('proposalResult').textContent;
+    navigator.clipboard.writeText(text);
+    showToast("Copied to clipboard! 📋");
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  document.getElementById('goalVal').addEventListener('input', (e) => {
+    const goal = e.target.value;
+    const needed = (goal / 4500).toFixed(1);
+    document.getElementById('neededVal').textContent = needed;
+  });
+</script>
+
+</body>
+</html>

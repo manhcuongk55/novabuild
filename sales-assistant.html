@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaBuild | Antigravity Sales Assistant</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --accent: #238636;
+      --accent2: #1f6feb;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --gold: #d29922;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Inter', sans-serif;display:flex;justify-content:center;padding:2rem}
+    
+    .container { width: 100%; max-width: 900px; display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem; }
+
+    /* ── ACTION BUTTON GALLERY ── */
+    .action-panel { display: flex; flex-direction: column; gap: 1rem; }
+    .action-btn { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; cursor: pointer; transition: 0.2s; text-align: left; }
+    .action-btn:hover { border-color: var(--accent2); background: rgba(31, 111, 235, 0.05); }
+    .action-btn h3 { font-size: 0.95rem; color: #fff; margin-bottom: 0.25rem; }
+    .action-btn p { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── SUGGESTION DISPLAY ── */
+    .output-panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+    .output-header { padding: 1rem; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .status-badge { font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; background: rgba(35, 134, 54, 0.15); color: var(--accent); font-weight: 700; border: 1px solid var(--accent); }
+    
+    #responseArea { flex: 1; padding: 1.5rem; font-size: 0.95rem; line-height: 1.6; color: var(--text); white-space: pre-wrap; min-height: 400px; }
+    .placeholder { color: #444; font-style: italic; display: flex; align-items: center; justify-content: center; height: 100%; }
+
+    .copy-footer { padding: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+    .btn-copy { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    
+    /* ── STEALTH LOGS ── */
+    .log-panel { grid-column: 1 / span 2; background: #000; border-radius: 8px; padding: 1rem; border: 1px solid var(--border); font-family: monospace; font-size: 0.75rem; color: var(--accent); height: 120px; overflow-y: auto; }
+    .log-item { margin-bottom: 0.25rem; }
+    .log-item.human { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="action-panel">
+    <div style="margin-bottom: 1rem;">
+      <h2 style="color: #fff; font-size: 1.2rem; margin-bottom: 0.5rem;">Sales Coaching</h2>
+      <p style="font-size: 0.8rem; color: var(--muted);">Select a situation to get AI-powered response suggestions.</p>
+    </div>
+
+    <!-- Initialization Step -->
+    <div class="action-btn" style="border-color: var(--gold); background: rgba(210, 153, 34, 0.05);" onclick="connectLLM()">
+      <h3 style="color: var(--gold);">🔗 Kết nối ChatGPT</h3>
+      <p>Attach to your active Chrome profile session.</p>
+    </div>
+
+    <div style="height: 1px; background: var(--border); margin: 0.5rem 0;"></div>
+
+    <div class="action-btn" onclick="generateReply('price-high')">
+      <h3>💸 Khách chê giá cao</h3>
+      <p>Analyze market context and justify property value.</p>
+    </div>
+
+    <div class="action-btn" onclick="generateReply('hesitation')">
+      <h3>⏳ Khách đang do dự</h3>
+      <p>Psychological triggers to nudge the customer to decide.</p>
+    </div>
+
+    <div class="action-btn" onclick="generateReply('legal')">
+      <h3>⚖️ Giải thích pháp lý</h3>
+      <p>Ensure safety & trust regarding land red books/sổ đỏ.</p>
+    </div>
+
+    <div class="action-btn" onclick="generateReply('close')">
+      <h3>🏆 Chốt Deal ngay</h3>
+      <p>Final move to lock the contract and deposit.</p>
+    </div>
+
+    <a href="ceo-dashboard.html" style="margin-top: auto; color: var(--accent2); text-decoration: none; font-size: 0.8rem;">← Back to Command Center</a>
+  </div>
+
+  <div class="output-panel">
+    <div class="output-header">
+      <span style="font-size: 0.8rem; font-weight: 700;">AI Suggestion</span>
+      <span class="status-badge">● Connected to ChatGPT (Stealth)</span>
+    </div>
+    <div id="responseArea">
+      <div class="placeholder">Select a situation to generate an Antigravity response...</div>
+    </div>
+    <div class="copy-footer">
+      <button class="btn-copy" onclick="copyResult()">Copy to Clipboard</button>
+    </div>
+  </div>
+
+  <div class="log-panel" id="stealthLogs">
+    <div class="log-item">[System] Initializing Antigravity Stealth session...</div>
+    <div class="log-item">[System] Profile attached: /Users/sotatek/basao-sales-01</div>
+  </div>
+</div>
+
+<script>
+  const situations = {
+    'price-high': "Khách chê giá bất động sản này cao hơn khu vực. Hãy dựa trên tiềm năng hạ tầng và Basao Truth Index để đưa ra câu trả lời thuyết phục, thể hiện sự thấu hiểu và an tâm.",
+    'hesitation': "Khách đã xem nhà nhưng đang do dự về thời điểm. Hãy tạo sự khan hiếm dựa trên tín hiệu 'High Potential' và cam kết đồng hành của team NovaBuild.",
+    'legal': "Khách lo lắng về pháp lý sổ đỏ. Hãy giải thích quy trình 7 Layers of Truth của Basao để khẳng định sự an toàn tuyệt đối.",
+    'close': "Khách đã 90% chốt. Hãy đưa ra các bước cọc và cam kết ưu đãi phí vận hành/fix chữa trong 2 năm đầu từ Smile Ecosystem."
+  };
+
+  async function connectLLM() {
+    addLog("[System] Launching Chrome with --user-data-dir='/Users/sotatek/basao-profile'...");
+    await sleep(1000);
+    addLog("[System] Session detected. OpenClaw attached to Profile #01.", 'human');
+    alert("ChatGPT Session Connected! You can now use the 'Money-making' buttons.");
+  }
+
+  async function generateReply(type) {
+    const area = document.getElementById('responseArea');
+    const logs = document.getElementById('stealthLogs');
+    
+    area.innerHTML = '<div class="placeholder" style="color: var(--accent2)">Antigravity is simulating human input...</div>';
+    
+    addLog(`[Action] Trigger: ${type}`);
+    addLog(`[Stealth] Switching to ChatGPT tab...`, 'human');
+    
+    // Simulating sequence
+    await sleep(random(400, 800));
+    addLog(`[Stealth] Scrolling down 240px to simulate read...`, 'human');
+    
+    await sleep(random(600, 1200));
+    addLog(`[Stealth] Inputting prompt character-by-character...`, 'human');
+    
+    // Final mock result
+    setTimeout(() => {
+      area.innerHTML = getMockResponse(type);
+      addLog(`[Success] Response extracted from ChatGPT DOM.`, 'human');
+    }, 2500);
+  }
+
+  function addLog(msg, type = '') {
+    const logs = document.getElementById('stealthLogs');
+    const item = document.createElement('div');
+    item.className = 'log-item ' + type;
+    item.textContent = `${new Date().toLocaleTimeString()} ${msg}`;
+    logs.appendChild(item);
+    logs.scrollTop = logs.scrollHeight;
+  }
+
+  function getMockResponse(type) {
+    const responses = {
+      'price-high': "Chào Anh/Chị, em rất hiểu băn khoăn của mình về giá. \n\nTuy nhiên, theo 'Basao Truth Index', khu vực này đang chuẩn bị khởi công đường nhánh nối thẳng vào cao tốc (tin này chưa public rộng rãi). \n\nNovaBuild đã thẩm định '7 Lớp Sự Thật' và thấy lô này đang thấp hơn 12% so với giá trị thực tế sau khi hạ tầng hoàn thiện. Anh/Chị mua lúc này là mua 'đúng sự thật', không phải giá ảo.",
+      'hesitation': "Dạ, em biết Anh/Chị muốn cân nhắc thêm. \n\nNhưng hôm nay hệ thống Acquisition Agent bên em vừa ghi nhận thêm 3 nhà đầu tư khác từ Hà Nội đang hỏi sâu về căn này. Tín hiệu dòng tiền đang đổ về rất mạnh. \n\nEm không muốn Anh/Chị lỡ mất cơ hội 'nhân duyên' này chỉ vì chậm một bước.",
+      'legal': "Về pháp lý, Anh/Chị hoàn toàn yên tâm. \n\nTại NovaBuild, chúng em áp dụng quy trình kiểm soát BPT Land Intelligence. Chúng em đã kiểm tra: \n1. Quy hoạch xây dựng 2030. \n2. Trình trạng tranh chấp láng giềng. \n3. Xác thực sổ đỏ tại phòng tài nguyên. \n\nAnh/Chị sẽ được nhận báo cáo pháp lý 7 lớp bằng văn bản trước khi xuống tiền.",
+      'close': "Chúc mừng Anh/Chị đã chọn được căn ưng ý! \n\nĐể đảm bảo quyền lợi, Anh/Chị chỉ cần chuẩn bị 50 triệu tiền cọc. Ngay sau đó, bên em sẽ kích hoạt gói 'Smile Fix' - bảo trì hạ tầng miễn phí trong 1 năm đầu và tặng thẻ cư dân ưu tiên của hệ sinh thái Basao. \n\nEm mời Anh/Chị ký phiếu giữ chỗ nhé!"
+    };
+    return responses[type] || "Thinking...";
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function random(min, max) { return Math.floor(Math.random() * (max - min + 1) + min); }
+  function copyResult() {
+    const text = document.getElementById('responseArea').innerText;
+    navigator.clipboard.writeText(text);
+    alert("Copied to clipboard!");
+  }
+</script>
+
+</body>
+</html>

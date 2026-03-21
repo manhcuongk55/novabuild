@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaBuild | Acquisition Agent — Deal Discovery Engine</title>
+  <style>
+    :root {
+      --bg: #030406;
+      --bg2: #090c10;
+      --bg3: #11161d;
+      --border: rgba(255,255,255,0.06);
+      --text: #c9d1d9;
+      --heading: #f0f6fc;
+      --accent: #238636; /* Green for Profit */
+      --accent2: #1f6feb; /* Blue for Intelligence */
+      --muted: #8b949e;
+      --gold: #d29922;
+      --radius: 8px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Inter', -apple-system, sans-serif;display:flex;min-height:100vh;overflow:hidden}
+    
+    /* ── SIDEBAR ── */
+    .sidebar { width: 280px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .sidebar-header { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+    .logo { font-weight: 800; font-size: 1.1rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+    .logo span { color: var(--accent2); }
+
+    .feed-list { flex: 1; overflow-y: auto; padding: 1rem; }
+    .feed-item { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 0.5rem; cursor: pointer; transition: 0.2s; font-size: 0.85rem; color: var(--muted); border: 1px solid transparent; }
+    .feed-item:hover { background: var(--bg3); color: #fff; }
+    .feed-item.active { background: rgba(31, 111, 235, 0.1); color: var(--accent2); border-color: rgba(31, 111, 235, 0.4); }
+    .feed-item .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+    /* ── MAIN CONTENT ── */
+    .content { flex: 1; display: flex; flex-direction: column; background: var(--bg); overflow-y: auto; }
+    .top-nav { height: 60px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; background: var(--bg2); }
+    
+    .main-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; padding: 2rem; flex: 1; }
+
+    /* ── PANELS ── */
+    .panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .panel-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+
+    /* ── DEAL STREAM ── */
+    .deal-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 1rem; margin-bottom: 1rem; cursor: pointer; transition: 0.2s; }
+    .deal-card:hover { border-color: #444; }
+    .deal-header { display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
+    .deal-source { font-size: 0.7rem; color: var(--muted); }
+    .deal-score-badge { padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 0.8rem; background: var(--accent); color: #fff; }
+    .deal-text { font-size: 0.85rem; line-height: 1.5; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* ── AI VISION ── */
+    .vision-box { background: #000; border-radius: 6px; padding: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; margin-bottom: 1.5rem; position: relative; }
+    .vision-label { position: absolute; top: -10px; left: 15px; background: var(--accent2); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; }
+    
+    .feature-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .feature-name { color: var(--muted); }
+    .feature-val { color: var(--heading); font-weight: 600; }
+    .feature-val.high { color: var(--gold); }
+
+    /* ── SCORING GAUGE ── */
+    .gauge-wrap { text-align: center; padding: 1rem 0; }
+    .score-circle { width: 120px; height: 120px; border-radius: 50%; border: 8px solid var(--bg3); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; position: relative; }
+    .score-circle::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 8px solid var(--accent); clip-path: polygon(0 0, 100% 0, 100% 91%, 0 91%); }
+    .score-num { font-size: 2.5rem; font-weight: 900; color: #fff; }
+
+    /* ── INPUT AREA ── */
+    .analysis-input { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 1rem; margin-top: auto; }
+    textarea { width: 100%; height: 80px; background: transparent; border: none; color: #fff; font-family: inherit; resize: none; font-size: 0.9rem; outline: none; margin-bottom: 0.5rem; }
+    .btn-analyze { background: var(--accent2); color: #fff; border: none; padding: 0.75rem 1rem; border-radius: 6px; width: 100%; font-weight: 700; cursor: pointer; }
+    .btn-analyze:hover { opacity: 0.9; }
+
+    .glow-gold { text-shadow: 0 0 10px rgba(210, 153, 34, 0.5); }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <a href="index.html" class="logo">NOVA<span>BUILD</span></a>
+  </div>
+  <div class="feed-list">
+    <div style="font-size: 0.65rem; color: #444; font-weight: 900; margin: 1.5rem 0 0.5rem 1rem; text-transform: uppercase;">Real-Time Feeds</div>
+    <div class="feed-item active"><span class="dot" style="background: #1877f2;"></span> Facebook Groups</div>
+    <a href="sales-assistant.html" class="feed-item" style="text-decoration:none">🛒 Sales Coaching</a>
+    <div class="feed-item"><span class="dot" style="background: #0088cc;"></span> Zalo Channels</div>
+    <div class="feed-item"><span class="dot" style="background: #f58220;"></span> Chợ Tốt (Real Estate)</div>
+    <div class="feed-item"><span class="dot" style="background: #ed1c24;"></span> Batdongsan.com.vn</div>
+    
+    <div style="font-size: 0.65rem; color: #444; font-weight: 900; margin: 1.5rem 0 0.5rem 1rem; text-transform: uppercase;">Intelligence Units</div>
+    <div class="feed-item">🏛 Planning & Zoning</div>
+    <div class="feed-item">🏙 Infrastructure Track</div>
+    <div class="feed-item">📈 Price Map (Market)</div>
+    <div class="feed-item">🪷 Basao Truth Index</div>
+  </div>
+</aside>
+
+<main class="content">
+  <nav class="top-nav">
+    <div style="font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+      <span style="color: var(--accent2);">📡</span> Acquisition Intelligence Agent — V2.0
+    </div>
+    <div style="display: flex; gap: 1.5rem; align-items: center; font-size: 0.8rem; color: var(--muted);">
+      <div style="background: rgba(35, 134, 54, 0.1); color: var(--accent); padding: 4px 10px; border-radius: 4px; border: 1px solid rgba(35, 134, 54, 0.2);">🟢 Pipeline Optimized</div>
+      <div class="glow-gold">🔥 12 High-Score Deals Today</div>
+      <a href="ceo-dashboard.html" style="color: var(--accent2); text-decoration: none; font-weight: 700; background: rgba(31, 111, 235, 0.1); padding: 6px 12px; border-radius: 4px;">Command Center →</a>
+    </div>
+  </nav>
+
+  <div class="main-grid">
+    <!-- Stream Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Inbound Deal Stream</div>
+        <div style="font-size: 0.75rem; color: var(--accent);">● Live</div>
+      </div>
+      
+      <div id="dealList">
+        <div class="deal-card" onclick="analyzeSnippet(0)">
+          <div class="deal-header">
+            <span class="deal-source">FB: BĐS Quận 9 — 2m ago</span>
+            <span class="deal-score-badge" style="background: var(--accent);">9.1</span>
+          </div>
+          <div class="deal-text">Cần bán gấp lô đất ngay cổng Vin Grand Park Quận 9. Diện tích 80m2, sổ riêng. Chủ đang ngộp bank nên xả gấp 1.7 tỷ...</div>
+        </div>
+
+        <div class="deal-card" onclick="analyzeSnippet(1)">
+          <div class="deal-header">
+            <span class="deal-source">Chợ Tốt: Nhà Phố — 15m ago</span>
+            <span class="deal-score-badge" style="background: var(--gold);">8.4</span>
+          </div>
+          <div class="deal-text">Mặt tiền đường Lò Lu, P. Trường Thạnh. 100m2. Giá thị trường 5.2 tỷ, bán nhanh 4.5 tỷ chốt trong tuần...</div>
+        </div>
+
+        <div class="deal-card" onclick="analyzeSnippet(2)">
+          <div class="deal-header">
+            <span class="deal-source">Zalo: Hội Đầu Tư — 3h ago</span>
+            <span class="deal-score-badge" style="background: #444;">6.2</span>
+          </div>
+          <div class="deal-text">Đất nền Long Thành gần sân bay. Giá 2.1 tỷ. Pháp lý ổn, phù hợp đầu tư trung hạn...</div>
+        </div>
+      </div>
+
+      <!-- Quick Analysis Input -->
+      <div class="analysis-input" style="border-top: 1px solid var(--border); padding-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <span style="font-size: 0.7rem; color: var(--muted); font-weight: 700;">MANUAL SCANNER</span>
+          <span style="font-size: 0.6rem; color: var(--accent2);">Antigravity Mode Active 🛡️</span>
+        </div>
+        <textarea id="manualInput" placeholder="Paste a Facebook/Zalo property post here to analyze..."></textarea>
+        <button class="btn-analyze" onclick="handleManualAnalyze()">Scan for Distressed Signals</button>
+      </div>
+
+      <!-- RECENT ALERTS (NEW) -->
+      <div style="margin-top: 20px;">
+        <div class="panel-title" style="margin-bottom: 10px;">Critical Alerts</div>
+        <div style="padding: 10px; background: rgba(210, 153, 34, 0.05); border: 1px solid rgba(210, 153, 34, 0.2); border-radius: 6px; font-size: 0.75rem;">
+            ⚠️ <strong style="color: var(--gold);">Price Drop Alert:</strong> "Mua House" District 9 dropped 200M in last 24h.
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Panel -->
+    <div class="panel" style="border-color: var(--accent2);">
+      <div class="panel-header">
+        <div class="panel-title">AI Vision & Scorecard</div>
+      </div>
+      
+      <div class="gauge-wrap">
+        <div class="score-circle">
+          <div class="score-num" id="finalScore">9.1</div>
+        </div>
+        <div style="font-weight: 800; color: #fff; margin-bottom: 0.25rem;">HIGH CONVERSION POTENTIAL</div>
+        <div style="font-size: 0.75rem; color: var(--muted);">Detected: 18% Under Market Average</div>
+      </div>
+
+      <div class="vision-box">
+        <div class="vision-label">INTENT EXTRACTION</div>
+        <div class="feature-row">
+          <span class="feature-name">Urgency Signal</span>
+          <span class="feature-val high" id="f-urgency">HIGH (Bank Pressure)</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-name">Location Gravity</span>
+          <span class="feature-val" id="f-growth">High (Vin Infrastructure)</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-name">Price Signal</span>
+          <span class="feature-val" id="f-price">Soft (Xả gấp)</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-name">Liquidity Est.</span>
+          <span class="feature-val" id="f-liquidity">Fast (Quận 9 Core)</span>
+        </div>
+      </div>
+
+      <div class="vision-box" style="border-color: var(--accent);">
+        <div class="vision-label" style="background: var(--accent);">MARKET GAP ANALYSIS</div>
+        <div style="font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem;">+$320,000,000</div>
+        <p style="font-size: 0.75rem; color: var(--muted);">Comparing listing price ($1.7B) vs. Ward average ($2.02B). 15.8% Undervalued.</p>
+      </div>
+      
+      <button class="btn-analyze" style="background: var(--accent); margin-top: auto;">📞 Contact Owner via Bot #42</button>
+    </div>
+  </div>
+</main>
+
+<script src="deal-engine.js"></script>
+<script>
+  const snippets = [
+    { text: "Cần bán gấp lô đất ngay cổng Vin Grand Park Quận 9. Diện tích 80m2, sổ riêng. Chủ đang ngộp bank nên xả gấp 1.7 tỷ", location: "gần vin", price: 1700 },
+    { text: "Mặt tiền đường Lò Lu, P. Trường Thạnh. 100m2. Giá thị trường 5.2 tỷ, bán nhanh 4.5 tỷ chốt trong tuần", location: "mat tien", price: 4500 },
+    { text: "Đất nền Long Thành gần sân bay. Giá 2.1 tỷ. Pháp lý ổn, phù hợp đầu tư trung hạn", location: "default", price: 2100 }
+  ];
+
+  function runInitialSync() {
+    const cards = document.querySelectorAll('.deal-card');
+    cards.forEach((card, i) => {
+      const result = DealEngine.getScore(snippets[i]);
+      card.querySelector('.deal-score-badge').textContent = result.finalScore;
+    });
+  }
+
+  function analyzeSnippet(index) {
+    const data = snippets[index];
+    updateVisuals(data);
+  }
+
+  function handleManualAnalyze() {
+    const text = document.getElementById('manualInput').value;
+    if(!text) return;
+    updateVisuals({ text: text, location: "default", price: 1600 }); // Price adjusted for test case
+  }
+
+  function updateVisuals(data) {
+    const result = DealEngine.getScore(data);
+    
+    document.getElementById('finalScore').textContent = result.finalScore;
+    document.getElementById('f-urgency').textContent = result.urgency >= 10 ? 'HIGH (Bank Pressure)' : result.urgency >= 5 ? 'MEDIUM' : 'LOW';
+    document.getElementById('f-growth').textContent = result.growth >= 10 ? 'High (Proximity/Road)' : 'Standard';
+    
+    // Update color based on score
+    const circle = document.querySelector('.score-circle');
+    if(result.finalScore >= 8.5) {
+      document.getElementById('finalScore').style.color = 'var(--accent)';
+    } else if(result.finalScore >= 7) {
+      document.getElementById('finalScore').style.color = 'var(--gold)';
+    } else {
+      document.getElementById('finalScore').style.color = 'var(--muted)';
+    }
+
+    // Animate score
+    const el = document.getElementById('finalScore');
+    el.style.transform = 'scale(1.2)';
+    setTimeout(() => el.style.transform = 'scale(1)', 200);
+  }
+
+  // Initial Sync
+  window.onload = runInitialSync;
+</script>
+
+</body>
+</html>

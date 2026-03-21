@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaBuild | FB Agent Control Tower — VIA & Automation Manager</title>
+  <style>
+    :root {
+      --bg: #05070a;
+      --bg2: #0b0e14;
+      --bg3: #121620;
+      --border: rgba(255,255,255,0.08);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent2: #8b5cf6;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --grad: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      --radius: 12px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Inter', sans-serif;min-height:100vh}
+    
+    .sidebar { width: 240px; position: fixed; inset: 0 auto 0 0; background: var(--bg2); border-right: 1px solid var(--border); padding: 2rem 1.5rem; }
+    .main { margin-left: 240px; padding: 2rem; }
+
+    .logo { font-weight: 900; font-size: 1.2rem; margin-bottom: 3rem; display: block; text-decoration: none; color: #fff; }
+    .logo span { color: var(--accent); }
+
+    .nav-menu { list-style: none; }
+    .nav-item { margin-bottom: 0.5rem; }
+    .nav-link { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 8px; text-decoration: none; color: var(--muted); font-size: 0.9rem; transition: 0.2s; }
+    .nav-link:hover, .nav-link.active { background: rgba(59, 130, 246, 0.1); color: #fff; }
+    .nav-link.active { color: var(--accent); font-weight: 600; }
+
+    /* ── DASHBOARD GRID ── */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+    .stat-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.8rem; font-weight: 900; margin-bottom: 0.25rem; }
+    .stat-sub { font-size: 0.75rem; color: var(--success); }
+
+    /* ── ACCOUNTS TABLE ── */
+    .section-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .section-header h2 { font-size: 1.1rem; font-weight: 800; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { text-align: left; color: var(--muted); font-weight: 600; padding: 1rem; border-bottom: 1px solid var(--border); }
+    td { padding: 1rem; border-bottom: 1px solid var(--border); }
+    
+    .badge { padding: 0.25rem 0.6rem; border-radius: 100px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+    .badge-active { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .badge-warmup { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
+    .badge-locked { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+
+    .btn { background: var(--grad); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: 0.2s; text-decoration: none; }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-ghost:hover { color: #fff; border-color: #666; }
+
+    /* ── AUTOMATION TOOLS ── */
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .tool-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+    .tool-box h3 { font-size: 0.95rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    
+    input, textarea { width: 100%; padding: 0.75rem 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; margin-bottom: 1rem; outline: none; }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    .log-box { margin-top: 1rem; background: #000; border-radius: 8px; padding: 1rem; height: 120px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #a78bfa; }
+    .log-entry { margin-bottom: 0.25rem; }
+    .log-entry.info { color: #94a3b8; }
+    .log-entry.success { color: #10b981; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--bg2); border: 1px solid var(--accent); padding: 1rem 1.5rem; border-radius: 10px; font-size: 0.85rem; transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 1000; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="logo">NOVA<span>BUILD</span></a>
+  <ul class="nav-menu">
+    <li class="nav-item"><a href="#" class="nav-link active">🏠 Overview</a></li>
+    <li class="nav-item"><a href="acquisition-agent.html" class="nav-link">🏛 Acquisition Intel</a></li>
+    <li class="nav-item"><a href="#" class="nav-link">👥 Accounts (VIA)</a></li>
+    <li class="nav-item"><a href="#" class="nav-link">🔍 Lead Scraper</a></li>
+    <li class="nav-item"><a href="#" class="nav-link">📨 Campaigns</a></li>
+    <li class="nav-item"><a href="#" class="nav-link">⚙️ Proxy Settings</a></li>
+    <li class="nav-item"><a href="ceo-dashboard.html" class="nav-link">📊 CEO Dashboard</a></li>
+  </ul>
+</aside>
+
+<main class="main">
+  <header style="margin-bottom: 2rem;">
+    <h1 style="font-size: 1.5rem; font-weight: 900;">FB Agent Control Tower</h1>
+    <p style="color: var(--muted); font-size: 0.9rem;">Managing 42 VIA accounts across 12 distributed proxies.</p>
+  </header>
+
+  <div class="grid">
+    <div class="stat-card">
+      <div class="stat-label">Active Agents</div>
+      <div class="stat-value">38 / 42</div>
+      <div class="stat-sub">90.4% Uptime</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Leads Scraped (24h)</div>
+      <div class="stat-value">1,248</div>
+      <div class="stat-sub">↑ 12% vs yesterday</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">DMs Sent (Auto)</div>
+      <div class="stat-value">412</div>
+      <div class="stat-sub">14 Replies pending</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header">
+      <h2>Agent Account Health</h2>
+      <button class="btn" onclick="showToast('Starting Account Check...')">Run Health Check</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Account ID</th>
+          <th>Identity (VIA)</th>
+          <th>Status</th>
+          <th>Proxy</th>
+          <th>Last Action</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>#FB-102</td>
+          <td>Nguyen Van A</td>
+          <td><span class="badge badge-active">Active</span></td>
+          <td>US-Res-10</td>
+          <td>UID Scraping (Group: SaaS Founders)</td>
+          <td><button class="btn-ghost" style="padding: 4px 8px;">View</button></td>
+        </tr>
+        <tr>
+          <td>#FB-105</td>
+          <td>Tran Thi B</td>
+          <td><span class="badge badge-warmup">Warming Up</span></td>
+          <td>VN-4G-02</td>
+          <td>Liking & Interacting</td>
+          <td><button class="btn-ghost" style="padding: 4px 8px;">View</button></td>
+        </tr>
+        <tr>
+          <td>#FB-108</td>
+          <td>Alex Johnson</td>
+          <td><span class="badge badge-locked">Checkpoint</span></td>
+          <td>UK-Res-05</td>
+          <td>Login attempt blocked</td>
+          <td><button class="btn" style="padding: 4px 8px; background: var(--warn);">Verify</button></td>
+        </tr>
+        <tr>
+          <td>#FB-112</td>
+          <td>Marie Curie</td>
+          <td><span class="badge badge-active">Active</span></td>
+          <td>US-Res-12</td>
+          <td>Auto-DM (Campaign: PropTech)</td>
+          <td><button class="btn-ghost" style="padding: 4px 8px;">View</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tools-grid">
+    <!-- Lead Scraper -->
+    <div class="tool-box">
+      <h3>🔍 OpenClaw Lead Scraper</h3>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem;">Enter Facebook Group or Page URL to scrape member UIDs.</p>
+      <input type="text" id="groupUrl" placeholder="https://www.facebook.com/groups/saas-founders-vn"/>
+      <button class="btn" style="width: 100%;" onclick="startScraping()">🚀 Start AI Scraping</button>
+      <div class="log-box" id="scrapeLogs">
+        <div class="log-entry info">[System] Waiting for input...</div>
+      </div>
+    </div>
+
+    <!-- Campaign Manager -->
+    <div class="tool-box">
+      <h3>📨 Smart Outreach Campaign</h3>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem;">Set your message with spin-tax for variety.</p>
+      <textarea id="msgTemplate" rows="3" placeholder="{Hi|Hello|Hey} I saw your comment in {Group Name} and was impressed by your thoughts..."></textarea>
+      <button class="btn" style="width: 100%;" onclick="startCampaign()">📡 Launch DM Campaign</button>
+      <div class="log-box" id="campaignLogs">
+        <div class="log-entry info">[System] Campaign idle.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast">Action initialized!</div>
+
+<script>
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function startScraping() {
+    const url = document.getElementById('groupUrl').value;
+    if(!url) { showToast('Please enter a URL!'); return; }
+    
+    const logs = document.getElementById('scrapeLogs');
+    logs.innerHTML = '<div class="log-entry info">[OpenClaw] Connecting to VIA agents...</div>';
+    
+    setTimeout(() => {
+      logs.innerHTML += '<div class="log-entry">[Agent #102] Target Group: SaaS Founders</div>';
+      setTimeout(() => {
+        logs.innerHTML += '<div class="log-entry success">[Success] 142 UIDs extracted. Filtering by "Founder/CEO"...</div>';
+        logs.innerHTML += '<div class="log-entry success">[Done] 42 Qualified leads sent to Sales Tracker.</div>';
+        showToast('Scraping complete! 42 leads found.');
+      }, 1000);
+    }, 800);
+  }
+
+  function startCampaign() {
+    const msg = document.getElementById('msgTemplate').value;
+    if(!msg) { showToast('Please enter a message!'); return; }
+    
+    const logs = document.getElementById('campaignLogs');
+    logs.innerHTML = '<div class="log-entry info">[OpenClaw] Initializing Campaign...</div>';
+    
+    setTimeout(() => {
+      logs.innerHTML += '<div class="log-entry">[Agent #112] Sending: "Hi I saw your comment..." to UID: 100234...</div>';
+      setTimeout(() => {
+        logs.innerHTML += '<div class="log-entry">[Agent #115] Sending: "Hello I saw your post..." to UID: 100567...</div>';
+        logs.innerHTML += '<div class="log-entry success">[Active] Campaign running. Estimated completion: 45 mins.</div>';
+        showToast('Campaign Launched! 🚀');
+      }, 800);
+    }, 500);
+  }
+</script>
+
+</body>
+</html>
