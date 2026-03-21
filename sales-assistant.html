@@ -81,6 +81,10 @@
       <p>Final move to lock the contract and deposit.</p>
     </div>
 
+    <a href="basao-os.html" style="margin-top: 1rem; color: var(--accent2); text-decoration: none; font-size: 0.8rem;">🌐 To Basao OS Hub</a>
+
+    <a href="lead-gen-manager.html" style="margin-top: 1rem; color: var(--accent2); text-decoration: none; font-size: 0.8rem;">🎯 To Lead Generation</a>
+
     <a href="ceo-dashboard.html" style="margin-top: auto; color: var(--accent2); text-decoration: none; font-size: 0.8rem;">← Back to Command Center</a>
   </div>
 
@@ -138,6 +142,12 @@
     setTimeout(() => {
       area.innerHTML = getMockResponse(type);
       addLog(`[Success] Response extracted from ChatGPT DOM.`, 'human');
+      
+      // Data Loop Integration: If it's a 'close' action, record it as a success!
+      if(type === 'close' && window.BasaoDataLoop) {
+        BasaoDataLoop.recordSuccessfulDeal('REAL_ESTATE', 'Bank Pressure');
+        addLog(`[DataLoop] Optimization broadcasted to ecosystem.`, 'human');
+      }
     }, 2500);
   }
 
@@ -168,6 +178,6 @@
     alert("Copied to clipboard!");
   }
 </script>
-
+<script src="basao-data-loop.js"></script>
 </body>
 </html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Basao | AI Sales Operating System</title>
+  <style>
+    :root {
+      --bg: #05070a;
+      --card: #0d1117;
+      --border: rgba(255,255,255,0.08);
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --text: #8b949e;
+      --bright: #c9d1d9;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;display:flex;padding:2rem}
+    
+    .sidebar { width: 280px; border-right: 1px solid var(--border); padding-right: 2rem; }
+    .main { flex: 1; padding-left: 2rem; }
+
+    .logo { font-size: 1.5rem; font-weight: 900; color: #fff; margin-bottom: 2rem; letter-spacing: -0.05em; }
+    .logo span { color: var(--accent); }
+
+    .nav-grp { margin-bottom: 2rem; }
+    .nav-label { font-size: 0.65rem; color: #444; font-weight: 800; text-transform: uppercase; margin-bottom: 0.75rem; }
+    .nav-item { display: block; padding: 0.75rem 1rem; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 0.9rem; margin-bottom: 0.25rem; transition: 0.2s; }
+    .nav-item:hover { background: rgba(88, 166, 255, 0.1); color: var(--accent); }
+    .nav-item.active { background: rgba(88, 166, 255, 0.15); color: var(--accent); font-weight: 700; }
+
+    /* ── DASHBOARD ── */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: var(--card); border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px; position: relative; overflow: hidden; }
+    .card::before { content: ""; position: absolute; top:0; left:0; right:0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+
+    .stat-label { font-size: 0.7rem; font-weight: 700; color: #444; margin-bottom: 0.5rem; }
+    .stat-val { font-size: 1.75rem; font-weight: 800; color: #fff; }
+    
+    /* ── SYSTEM LOGS ── */
+    .logs { background: #000; border-radius: 8px; padding: 1.5rem; font-family: 'Consolas', monospace; font-size: 0.8rem; border: 1px solid var(--border); min-height: 300px; display: flex; flex-direction: column; }
+    .log-item { margin-bottom: 0.5rem; border-left: 2px solid var(--accent); padding-left: 1rem; }
+    .log-item.success { border-color: var(--success); color: var(--success); }
+    .log-item.meta { color: #333; }
+
+    /* ── DATA LOOP VISUALIZER ── */
+    .loop-box { background: rgba(88, 166, 255, 0.03); border: 1px dashed var(--accent); border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; }
+    .weight-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .weight-name { font-size: 0.8rem; font-weight: 600; color: var(--bright); }
+    .weight-val { font-family: monospace; font-weight: 900; color: var(--accent); }
+    .weight-bar { flex: 1; height: 4px; background: #111; margin: 0 1rem; border-radius: 2px; overflow: hidden; }
+    .weight-fill { height: 100%; background: var(--accent); }
+
+    .btn-action { background: var(--accent); color: #fff; border:none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-action:hover { filter: brightness(1.2); }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">BASAO <span>OS</span></div>
+  
+  <div class="nav-grp">
+    <div class="nav-label">Core Ecosystem</div>
+    <a href="ceo-dashboard.html" class="nav-item">📊 CEO Command Center</a>
+    <a href="basao-os.html" class="nav-item active">🌐 Basao Data Loop</a>
+  </div>
+
+  <div class="nav-grp">
+    <div class="nav-label">Distributed Agents</div>
+    <a href="acquisition-agent.html" class="nav-item">🏛 Discovery Agent</a>
+    <a href="lead-gen-manager.html" class="nav-item">🎯 Lead Generation</a>
+    <a href="sales-assistant.html" class="nav-item">🛒 Sales Coach</a>
+    <a href="fb-agent-manager.html" class="nav-item">🤖 OpenClaw FB</a>
+  </div>
+
+  <div class="nav-grp" style="margin-top: auto;">
+    <a href="index.html" class="nav-item">← Exit to Website</a>
+  </div>
+</div>
+
+<div class="main">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+    <div>
+      <h1 style="color: #fff; font-size: 1.4rem; margin-bottom: 0.25rem;">Unified Control Tower</h1>
+      <p style="font-size: 0.85rem;">Orchestrating the connection between Acquisitions and Closings.</p>
+    </div>
+    <div style="text-align: right;">
+      <span style="font-size: 0.7rem; font-weight: 800; color: var(--success);">● SYSTEM ONLINE</span>
+      <p style="font-size: 0.7rem; color: #444;">Self-Learning: ENABLED</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="stat-label">TOTAL CLOSED DEALS</div>
+      <div class="stat-val" id="totalDeals">--</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">AI PREDICTION ACCURACY</div>
+      <div class="stat-val">94.8%</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">ECOSYSTEM REVENUE</div>
+      <div class="stat-val">₫1.2B</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 340px; gap: 2rem;">
+    <div class="logs" id="osLogs">
+      <div class="log-item meta">[System] Booting Basao OS Intelligence...</div>
+      <div class="log-item meta">[System] Linking Data Lake: /Users/sotatek/basao-data-lake</div>
+      <div class="log-item">[Connected] Acquisition Agent: ID_ACQ_752</div>
+      <div class="log-item">[Connected] Lead Gen Agent: ID_LGEN_110</div>
+      <div class="log-item">[Connected] Sales Assistant: ID_CLOS_992</div>
+      <div class="log-item success">[Loop-Check] Last Optimization: Signal 'Bank Pressure' weight increased +5%.</div>
+    </div>
+
+    <div>
+      <div class="loop-box">
+        <h3 style="color: #fff; font-size: 0.9rem; margin-bottom: 1.25rem;">Model Weights (AI Learning)</h3>
+        <div id="weightList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem; text-align: center;">
+        <p style="font-size: 0.75rem; margin-bottom: 1rem;">Force Manual System Optimization</p>
+        <button class="btn-action" onclick="optimizeNow()">Optimize Weights</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="basao-data-loop.js"></script>
+<script>
+  function renderWeights() {
+    const weights = BasaoDataLoop.modelWeights;
+    const container = document.getElementById('weightList');
+    container.innerHTML = '';
+
+    for (const [key, val] of Object.entries(weights)) {
+      const p = (val * 100).toFixed(0);
+      container.innerHTML += `
+        <div class="weight-item">
+          <div class="weight-name">${key.toUpperCase()}</div>
+          <div class="weight-bar"><div class="weight-fill" style="width: ${p}%"></div></div>
+          <div class="weight-val">${val.toFixed(2)}</div>
+        </div>
+      `;
+    }
+    document.getElementById('totalDeals').textContent = BasaoDataLoop.dataLake.length;
+  }
+
+  function addLog(msg, type='') {
+    const logs = document.getElementById('osLogs');
+    const div = document.createElement('div');
+    div.className = 'log-item ' + type;
+    div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    logs.appendChild(div);
+    logs.scrollTop = logs.scrollHeight;
+  }
+
+  function optimizeNow() {
+    addLog("System trigger: Optimizing based on recent closing behaviors...");
+    BasaoDataLoop.recordSuccessfulDeal('REAL_ESTATE', 'Bank Pressure');
+    addLog("Weights updated. Intelligence broadcasted to all Agents.", "success");
+    renderWeights();
+  }
+
+  window.onload = renderWeights;
+</script>
+
+</body>
+</html>

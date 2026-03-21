@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaBuild | Lead Gen Manager — Production Engine</title>
+  <style>
+    :root {
+      --bg: #030406;
+      --bg2: #090c10;
+      --bg3: #11161d;
+      --border: rgba(255,255,255,0.06);
+      --text: #c9d1d9;
+      --heading: #f0f6fc;
+      --accent: #1f6feb;
+      --success: #238636;
+      --warning: #faad14;
+      --danger: #f85149;
+      --muted: #8b949e;
+      --radius: 12px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Inter', -apple-system, sans-serif;display:flex;min-height:100vh}
+    
+    /* ── SIDEBAR ── */
+    .sidebar { width: 260px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 1.5rem; }
+    .logo { font-weight: 800; font-size: 1.1rem; color: #fff; text-decoration: none; margin-bottom: 2rem; }
+    .logo span { color: var(--accent); }
+    .nav-item { padding: 0.8rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; color: var(--muted); transition: 0.2s; font-size: 0.9rem; display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+    .nav-item:hover { background: var(--bg3); color: #fff; }
+    .nav-item.active { background: rgba(31, 111, 235, 0.1); color: var(--accent); font-weight: 600; }
+
+    /* ── MAIN CONTENT ── */
+    .content { flex: 1; padding: 2rem; overflow-y: auto; }
+    .header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
+    
+    /* ── STATS GRID ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); padding: 1.25rem; border-radius: var(--radius); }
+    .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .stat-trend { font-size: 0.75rem; color: var(--success); margin-left: 0.5rem; font-weight: 600; }
+
+    /* ── MAIN GRID ── */
+    .main-layout { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; }
+    
+    /* ── LEAD INBOX ── */
+    .panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; height: fit-content; }
+    .panel-header { padding: 1.25rem; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+    
+    .lead-table { width: 100%; border-collapse: collapse; }
+    .lead-table th { text-align: left; padding: 1rem; font-size: 0.75rem; background: rgba(255,255,255,0.02); color: var(--muted); text-transform: uppercase; }
+    .lead-table td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .score-pill { padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 0.75rem; }
+
+    /* ── CONTENT STUDIO ── */
+    .studio-panel { padding: 1.25rem; }
+    .persona-select { background: var(--bg3); border: 1px solid var(--border); color: #fff; padding: 0.5rem; border-radius: 6px; width: 100%; margin-bottom: 1rem; outline: none; }
+    .content-area { background: #000; padding: 1rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem; height: 120px; color: var(--muted); margin-bottom: 1rem; overflow-y: auto; }
+    .btn-gen { background: var(--accent); color: #fff; border: none; padding: 0.75rem; border-radius: 6px; width: 100%; font-weight: 700; cursor: pointer; }
+
+    /* ── NURTURE FLOW ── */
+    .step-item { display: flex; gap: 1rem; margin-bottom: 1rem; position: relative; }
+    .step-line { position: absolute; left: 14px; top: 28px; bottom: -10px; width: 2px; background: var(--border); }
+    .step-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; z-index: 1; }
+    .step-dot.active { border-color: var(--accent); color: var(--accent); }
+    .step-content { flex: 1; font-size: 0.8rem; }
+    .step-title { font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .step-desc { color: var(--muted); font-size: 0.75rem; }
+
+    .glow { box-shadow: 0 0 20px rgba(31, 111, 235, 0.1); }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="logo">NOVA<span>BUILD</span></a>
+  <nav>
+    <a href="ceo-dashboard.html" class="nav-item">📊 Dashboard</a>
+    <a href="acquisition-agent.html" class="nav-item">🏛 Acquisition</a>
+    <a href="#" class="nav-item active">🎯 Lead Gen Engine</a>
+    <a href="sales-assistant.html" class="nav-item">🛒 Sales Coach</a>
+    <a href="fb-agent-manager.html" class="nav-item">🤖 FB Agents</a>
+    <a href="basao-os.html" class="nav-item">🌐 Basao OS</a>
+  </nav>
+</aside>
+
+<main class="content">
+  <div class="header">
+    <div>
+      <h1 style="font-size: 1.5rem; margin-bottom: 0.25rem;">Lead Command Center</h1>
+      <p style="color: var(--muted); font-size: 0.85rem;">Managing 42 active campaigns & 1.2k nurture sequences.</p>
+    </div>
+    <button class="btn-gen" style="width: auto; padding: 0.75rem 1.5rem;">+ New Campaign</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Acquisition Cost (CPL)</div>
+      <div class="stat-value">₫18,400 <span class="stat-trend" style="color: var(--success);">-12%</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Conversion Rate (Inbox)</div>
+      <div class="stat-value">24.2% <span class="stat-trend">+4.5%</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Leads (7d)</div>
+      <div class="stat-value">1,248</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Revenue Prediction</div>
+      <div class="stat-value">₫480M</div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- Inbound Leads Section -->
+    <div class="panel">
+      <div class="panel-header">🚦 Smart Inbound Leads</div>
+      <table class="lead-table">
+        <thead>
+          <tr>
+            <th>Lead Name</th>
+            <th>Budget</th>
+            <th>Status</th>
+            <th>Urgency</th>
+            <th>AI Score</th>
+          </tr>
+        </thead>
+        <tbody id="leadList">
+          <tr>
+            <td>Minh Tuấn (FB)</td>
+            <td>3.2B VNĐ</td>
+            <td><span class="score-pill" style="background: rgba(35, 134, 54, 0.15); color: var(--success);">HOT</span></td>
+            <td>🔥 Hot (Next 7d)</td>
+            <td style="font-weight: 800; color: #fff;">9.4</td>
+          </tr>
+          <tr>
+            <td>Thùy Trang (Zalo)</td>
+            <td>1.8B VNĐ</td>
+            <td><span class="score-pill" style="background: rgba(250, 173, 20, 0.15); color: var(--warning);">WARM</span></td>
+            <td>Medium</td>
+            <td style="font-weight: 800; color: #fff;">7.2</td>
+          </tr>
+          <tr>
+            <td>Đức Anh (Batdongsan)</td>
+            <td>Undisclosed</td>
+            <td><span class="score-pill" style="background: rgba(140, 140, 140, 0.15); color: var(--muted);">COLD</span></td>
+            <td>Viewing only</td>
+            <td style="font-weight: 800; color: #fff;">4.1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Right Side Tools -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- Content Studio -->
+      <div class="panel studio-panel">
+        <div class="panel-header" style="padding: 0 0 1rem 0; border:none">🎨 Content AI Studio</div>
+        <label style="font-size: 0.75rem; color: var(--muted);">Target Persona</label>
+        <select class="persona-select" id="personaSelect">
+          <option value="investor">Real Estate Investor</option>
+          <option value="homebuyer">First-time Homebuyer</option>
+        </select>
+        <div class="content-area" id="contentOutput">Click 'Generate' to create campaign copy...</div>
+        <button class="btn-gen" onclick="genContent()">Generate AI Post</button>
+      </div>
+
+      <!-- Nurture flow -->
+      <div class="panel" style="padding: 1.25rem;">
+        <div class="panel-header" style="padding: 0 0 1.25rem 0; border:none">🔄 Nurture Sequence</div>
+        
+        <div class="step-item">
+          <div class="step-line"></div>
+          <div class="step-dot active">1</div>
+          <div class="step-content">
+            <div class="step-title">Day 1: Truth Report</div>
+            <div class="step-desc">Sent Project Fact-sheet & Legal docs via Zalo auto.</div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-line"></div>
+          <div class="step-dot">3</div>
+          <div class="step-content">
+            <div class="step-title">Day 3: Infrastructure Update</div>
+            <div class="step-desc">Pending: Drone footage of New Highway construction.</div>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-dot">7</div>
+          <div class="step-content">
+            <div class="step-title">Day 7: FOMO / Success Story</div>
+            <div class="step-desc">Trigger: Highlight 3 neighbors who chốt lời last week.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="basao-data-loop.js"></script>
+<script src="lead-engine.js"></script>
+<script>
+  function genContent() {
+    const persona = document.getElementById('personaSelect').value;
+    const output = document.getElementById('contentOutput');
+    
+    output.style.color = 'var(--accent)';
+    output.textContent = "...AI Content Agent is distilling Basao patterns...";
+    
+    setTimeout(() => {
+      output.style.color = '#fff';
+      if(window.LeadEngine) {
+        output.textContent = LeadEngine.generateContent(persona, 'post');
+      } else {
+        output.textContent = "Error: LeadEngine not loaded.";
+      }
+    }, 1200);
+  }
+
+  // Handle lead list dynamic scoring demo
+  console.log("Lead Command Center initialized.");
+</script>
+
+</body>
+</html>
